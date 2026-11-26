@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.util.Vector;
 
 public class Patient {
+    private int id;
     private String nom;
     private String prenom;
     private char genre;
@@ -16,6 +17,9 @@ public class Patient {
     private int numTel;
     private long CIN;
     private String adresse;
+
+    public int getId(){return id;}
+    public void setId(int id){this.id = id;}
 
     public String getNom(){return nom;}
     public void setNom(String nom){this.nom = nom;}
@@ -42,6 +46,8 @@ public class Patient {
     public void setAdresse(String adresse){this.adresse = adresse;}
 
     public Patient(){}
+
+    // Constructeur avec validation : utilisé pour la création depuis le formulaire
     public Patient(String nom, String prenom, char genre, LocalDate dateNaissance, String lieuNaissance, int numTel, long CIN, String adresse) {
         if(nom == null || nom.trim().isEmpty()){
             throw new IllegalArgumentException("Le nom du patient est obligatoire.");
@@ -82,8 +88,22 @@ public class Patient {
         this.adresse = adresse;
     }
 
+    // Constructeur avec id : utilisé par select() et findById() (données déjà validées en base)
+    public Patient(int id, String nom, String prenom, char genre, LocalDate dateNaissance, String lieuNaissance, int numTel, long CIN, String adresse) {
+        this.id = id;
+        this.nom = nom;
+        this.prenom = prenom;
+        this.genre = genre;
+        this.dateNaissance = dateNaissance;
+        this.lieuNaissance = lieuNaissance;
+        this.numTel = numTel;
+        this.CIN = CIN;
+        this.adresse = adresse;
+    }
+
     public void afficher(){ 
         System.out.println("____________________________________");
+        System.out.println("|Id      | " + this.getId()    );
         System.out.println("|Nom     | " + this.getNom()   );
         System.out.println("|Prenom  | " + this.getPrenom());
         System.out.println("|Genre   | " + this.getGenre()  );
@@ -103,8 +123,6 @@ public class Patient {
         try {
             connexion = util.Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
-            connexion.setAutoCommit(false);
-
             p.setString(1, this.getNom());
             p.setString(2, this.getPrenom());
             p.setString(3, String.valueOf(this.getGenre()));
@@ -133,9 +151,7 @@ public class Patient {
       
         try {
             connexion = util.Utildb.connexion();
-                PreparedStatement p = connexion.prepareStatement(sql);
-                        connexion.setAutoCommit(false);
-
+            PreparedStatement p = connexion.prepareStatement(sql);
             p.setObject(1, change);
             p.setInt(2, id);
             p.executeUpdate();
@@ -152,32 +168,52 @@ public class Patient {
         }
     }
 
-    public static Patient findById(int id) throws Exception {
-        Patient resultat = new Patient();
+    public static void delete(int id) throws Exception{
         Connection connexion = null;
+        String sql = "delete from t_patient where id = ?";
 
-        String sql = "SELECT *  from  t_patient t where id = ? ";
         try {
             connexion = util.Utildb.connexion();
-             PreparedStatement ps = connexion.prepareStatement(sql);
-                ps.setInt(1, id);
-                try(ResultSet rs = ps.executeQuery()){
-                    while (rs.next()) {
-                        Patient pt = new Patient(
-                            rs.getString("nom"),
-                            rs.getString("prenom"),
-                            rs.getString("genre").charAt(0),
-                            rs.getObject("date_naissance", LocalDate.class),
-                            rs.getString("lieu_naissance"),
-                            rs.getInt("num_tel"),
-                            rs.getLong("CIN"),
-                            rs.getString("adresse")
-                        );
-                        resultat = pt;
-                    }
-                }catch(Exception e){
-                    throw e;
+            PreparedStatement p = connexion.prepareStatement(sql);
+            p.setInt(1, id);
+            p.executeUpdate();
+            connexion.commit();
+        } catch (Exception e) {
+            if(connexion != null){
+                connexion.rollback();
+            }
+            throw e;
+        }finally{
+            if(connexion != null){
+                connexion.close();
+            }
+        }
+    }
+
+    public static Patient findById(int id) throws Exception {
+        Patient resultat = null;
+        Connection connexion = null;
+
+        String sql = "SELECT * from t_patient where id = ?";
+        try {
+            connexion = util.Utildb.connexion();
+            PreparedStatement ps = connexion.prepareStatement(sql);
+            ps.setInt(1, id);
+            try(ResultSet rs = ps.executeQuery()){
+                if (rs.next()) {
+                    resultat = new Patient(
+                        rs.getInt("id"),
+                        rs.getString("nom"),
+                        rs.getString("prenom"),
+                        rs.getString("genre").charAt(0),
+                        rs.getObject("date_naissance", LocalDate.class),
+                        rs.getString("lieu_naissance"),
+                        rs.getInt("num_tel"),
+                        rs.getLong("CIN"),
+                        rs.getString("adresse")
+                    );
                 }
+            }
         }catch(Exception e){
             throw e;
         }finally{
@@ -191,33 +227,32 @@ public class Patient {
     public static Vector<Patient> select() throws Exception{
         Connection connexion = null;
         String sql = "select * from t_patient order by id";
-        Vector<Patient> lsite = new Vector<Patient>();
+        Vector<Patient> liste = new Vector<Patient>();
         try {
             connexion = util.Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
-                    connexion.setAutoCommit(false);
-
             ResultSet rs = p.executeQuery();
-                while(rs.next()){
-                    Patient cl = new Patient(
-                        rs.getString("nom"),
-                        rs.getString("prenom"),
-                        rs.getString("genre").charAt(0),
-                        rs.getObject("date_naissance", LocalDate.class),
-                        rs.getString("lieu_naissance"),
-                        rs.getInt("num_tel"),
-                        rs.getLong("CIN"),
-                        rs.getString("adresse")
-                    );
-                    lsite.add(cl);
-                }
-                return lsite;
-            } catch (Exception e) {
-                throw e;
-            }finally{
-                if(connexion != null){
-                    connexion.close();
-                }
+            while(rs.next()){
+                Patient cl = new Patient(
+                    rs.getInt("id"),
+                    rs.getString("nom"),
+                    rs.getString("prenom"),
+                    rs.getString("genre").charAt(0),
+                    rs.getObject("date_naissance", LocalDate.class),
+                    rs.getString("lieu_naissance"),
+                    rs.getInt("num_tel"),
+                    rs.getLong("CIN"),
+                    rs.getString("adresse")
+                );
+                liste.add(cl);
             }
+            return liste;
+        } catch (Exception e) {
+            throw e;
+        }finally{
+            if(connexion != null){
+                connexion.close();
+            }
+        }
     }   
 }

@@ -7,7 +7,9 @@ public class Utildb {
     public static Connection connexion() throws Exception{
         try{
             Class.forName("org.mariadb.jdbc.Driver");
-            return DriverManager.getConnection("jdbc:mariadb://localhost:3306/Sante","root","");
+            Connection conn = DriverManager.getConnection("jdbc:mariadb://localhost:3306/Sante","root","");
+            conn.setAutoCommit(false);
+            return conn;
         }catch(Exception e){
             throw e;
         }

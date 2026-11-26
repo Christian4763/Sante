@@ -11,7 +11,7 @@ Vector<Patient> patients = (Vector<Patient>) request.getAttribute("patients");
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Liste des patients</title>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="container container-large">
@@ -25,38 +25,16 @@ Vector<Patient> patients = (Vector<Patient>) request.getAttribute("patients");
             int numero = 1;
             for (Patient patient : patients) {
             %>
-                <div class="patient-card">
+                <div class="patient-card" id="patient-<%= patient.getId() %>">
                     <div class="patient-header">
                         <span class="patient-number"><%= numero++ %></span>
                         <span class="patient-name">
-                            <%= patient.getNom() %> <%= patient.getPrenom() %>
+                            <a href="patient?action=F&id=<%= patient.getId() %>">
+                                <%= patient.getNom() %> <%= patient.getPrenom() %>
+                            </a>
                         </span>
                         <span class="badge"><%= patient.getGenre() %></span>
-                    </div>
-
-                    <div class="patient-info">
-                        <div class="info-item">
-                            <span class="info-label">Date de naissance</span>
-                            <span class="info-value">
-                                <%= patient.getDateNaissance().format(java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy")) %>
-                            </span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">Lieu de naissance</span>
-                            <span class="info-value"><%= patient.getLieuNaissance() %></span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">Téléphone</span>
-                            <span class="info-value"><%= patient.getNumTel() %></span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">CIN</span>
-                            <span class="info-value"><%= patient.getCIN() %></span>
-                        </div>
-                        <div class="info-item info-wide">
-                            <span class="info-label">Adresse</span>
-                            <span class="info-value"><%= patient.getAdresse() %></span>
-                        </div>
+                        <button type="button" class="btn-supprimer" data-id="<%= patient.getId() %>">Supprimer</button>
                     </div>
                 </div>
             <%
@@ -64,6 +42,47 @@ Vector<Patient> patients = (Vector<Patient>) request.getAttribute("patients");
             %>
             </div>
         <% } %>
+        <div class="link">
+            ajouter un patient : <a href="form.jsp">Formulaire</a>
+        </div>
     </div>
+
+    <script>
+    document.querySelectorAll('.btn-supprimer').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (!confirm('Supprimer ce patient ?')) return;
+
+            const id = btn.dataset.id;
+            fetch('patient', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'action=S&id=' + encodeURIComponent(id)
+            })
+            .then(function (response) {
+                return response.json().then(function (data) {
+                    if (!response.ok || !data.success) {
+                        throw new Error(data.message || 'Erreur serveur');
+                    }
+                });
+            })
+            .then(function () {
+                document.getElementById('patient-' + id).remove();
+
+                const cartes = document.querySelectorAll('.patient-card');
+                cartes.forEach(function (carte, index) {
+                    carte.querySelector('.patient-number').textContent = index + 1;
+                });
+
+                if (cartes.length === 0) {
+                    document.querySelector('.patient-list').outerHTML =
+                        '<p class="empty">Aucun patient enregistré.</p>';
+                }
+            })
+            .catch(function (err) {
+                alert('Suppression impossible : ' + err.message);
+            });
+        });
+    });
+    </script>
 </body>
 </html>

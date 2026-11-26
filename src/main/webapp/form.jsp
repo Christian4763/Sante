@@ -9,6 +9,7 @@
 </head>
 <body>
     <div class="container">
+        <h1>ETU004763</h1>
         <h1>Formulaire de patient</h1>
 
         <form action="patient" method="post">
@@ -60,9 +61,11 @@
                     <input type="text" id="cin" name="cin">
                 </div>
             </div>
-
             <div class="form-actions">
                 <input type="submit" value="Soumettre">
+            </div>
+            <div class="link">
+                <a href="patient?action=L">La liste des patients</a>
             </div>
         </form>
     </div>
