@@ -1,8 +1,14 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.Vector" %>
-<%@ page import="modele.Patient" %>
+<%@ page import="modele.*" %>
 <%
-Vector<Patient> patients = (Vector<Patient>) request.getAttribute("patients");
+Vector<?> liste = null;
+if (request.getAttribute("patients") != null) {
+    liste = (Vector<Patient>) request.getAttribute("patients");
+}
+else if (request.getAttribute("medecins") != null) {
+    liste = (Vector<Medecin>) request.getAttribute("medecins");
+}
 %>
 
 <!DOCTYPE html>
@@ -15,14 +21,17 @@ Vector<Patient> patients = (Vector<Patient>) request.getAttribute("patients");
 </head>
 <body>
     <div class="container container-large">
-        <h1>Liste des patients</h1>
+        <h1>Liste des <%= liste != null && !liste.isEmpty() ? ((Object) liste.get(0)).getClass().getSimpleName().toLowerCase() : "éléments" %></h1>
 
-        <% if (patients == null || patients.isEmpty()) { %>
-            <p class="empty">Aucun patient enregistré.</p>
-        <% } else { %>
+        <% if (liste == null || liste.isEmpty()) { %>
+            <p class="empty">Aucun <%= liste != null && !liste.isEmpty() ? ((Object) liste.get(0)).getClass().getSimpleName().toLowerCase() : "élément" %> enregistré.</p>
+        <% }
+            else { %>
             <div class="patient-list">
             <%
             int numero = 1;
+            if(liste != null && !liste.isEmpty() && liste.get(0) instanceof Patient) {
+                Vector<Patient> patients = (Vector<Patient>) liste;
             for (Patient patient : patients) {
             %>
                 <div class="patient-card" id="patient-<%= patient.getId() %>">
@@ -38,19 +47,39 @@ Vector<Patient> patients = (Vector<Patient>) request.getAttribute("patients");
                     </div>
                 </div>
             <%
+                }
+            }
+            else if(liste != null && !liste.isEmpty() && liste.get(0) instanceof Medecin) {
+                Vector<Medecin> medecins = (Vector<Medecin>) liste;
+                for (Medecin medecin : medecins) {
+                    %>
+                <div class="patient-card" id="patient-<%= medecin.getId() %>">
+                    <div class="patient-header">
+                        <span class="patient-number"><%= numero++ %></span>
+                        <span class="patient-name">
+                            <a href="medecin?action=F&id=<%= medecin.getId() %>">
+                                <%= medecin.getNom() %> <%= medecin.getPrenom() %>
+                            </a>
+                        </span>
+                        <span class="badge"><%= medecin.getGenre() %></span>
+                        <button type="button" class="btn-supprimer" data-id="<%= medecin.getId() %>">Supprimer</button>
+                    </div>
+                </div>
+            <%
+                }
             }
             %>
             </div>
         <% } %>
         <div class="link">
-            ajouter un patient : <a href="form.jsp">Formulaire</a>
+            ajouter : <a href="form.jsp">Formulaire</a>
         </div>
     </div>
 
     <script>
     document.querySelectorAll('.btn-supprimer').forEach(function (btn) {
         btn.addEventListener('click', function () {
-            if (!confirm('Supprimer ce patient ?')) return;
+            if (!confirm('Supprimer ?')) return;
 
             const id = btn.dataset.id;
             fetch('patient', {

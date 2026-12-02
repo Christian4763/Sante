@@ -13,4 +13,13 @@
         <servlet-name>PatientServlet</servlet-name>
         <url-pattern>/patient</url-pattern>
     </servlet-mapping>
+
+    <servlet>
+        <servlet-name>MedecinServlet</servlet-name>
+        <servlet-class>Servlet.MedecinServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>MedecinServlet</servlet-name>
+        <url-pattern>/medecin</url-pattern>
+    </servlet-mapping>
 </web-app>

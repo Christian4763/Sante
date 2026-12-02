@@ -117,20 +117,21 @@ public class Patient {
 
     public void save() throws Exception{
         Connection connexion = null;
-        String sql = "insert into t_patient (nom, prenom, genre, date_naissance, lieu_naissance, num_tel, CIN, adresse) "
-                + "values (?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "insert into t_patient (id, nom, prenom, genre, date_naissance, lieu_naissance, num_tel, CIN, adresse) "
+                + "values (?, ?, ?, ?, ?, ?, ?, ?, ?)";
       
         try {
             connexion = util.Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
-            p.setString(1, this.getNom());
-            p.setString(2, this.getPrenom());
-            p.setString(3, String.valueOf(this.getGenre()));
-            p.setDate(4, java.sql.Date.valueOf(this.getDateNaissance()));
-            p.setString(5, this.getLieuNaissance());
-            p.setInt(6, this.getNumTel());
-            p.setLong(7, this.getCIN());
-            p.setString(8, this.getAdresse());
+            p.setInt(1, (select().size()+1));
+            p.setString(2, this.getNom());
+            p.setString(3, this.getPrenom());
+            p.setString(4, String.valueOf(this.getGenre()));
+            p.setDate(5, java.sql.Date.valueOf(this.getDateNaissance()));
+            p.setString(6, this.getLieuNaissance());
+            p.setInt(7, this.getNumTel());
+            p.setLong(8, this.getCIN());
+            p.setString(9, this.getAdresse());
             p.executeUpdate();
             connexion.commit();
         } catch (Exception e) {
@@ -171,12 +172,16 @@ public class Patient {
     public static void delete(int id) throws Exception{
         Connection connexion = null;
         String sql = "delete from t_patient where id = ?";
+        String sqll = "update t_patient set id= id-1 where id > ?";
 
         try {
             connexion = util.Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
             p.setInt(1, id);
             p.executeUpdate();
+            PreparedStatement p1 = connexion.prepareStatement(sqll);
+            p1.setInt(1, id);
+            p1.executeUpdate();
             connexion.commit();
         } catch (Exception e) {
             if(connexion != null){
