@@ -6,8 +6,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Formulaire de patient</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Formulaire de médecin</title>
+    <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
     <div class="container">
@@ -90,7 +90,6 @@
                 <input type="submit" value="Soumettre">
             </div>
             <div class="link">
-                <a href="patient?action=L">La liste des patients</a>
                 <a href="medecin?action=L">La liste des médecins</a>
             </div>
         </form>

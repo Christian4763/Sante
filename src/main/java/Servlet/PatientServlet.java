@@ -75,7 +75,7 @@ public class PatientServlet extends HttpServlet {
                     return;
                 }
                 req.setAttribute("patient", p);
-                req.getRequestDispatcher("detailsPatient.jsp").forward(req, res);
+                req.getRequestDispatcher("details.jsp").forward(req, res);
             } catch (Exception e) {
                 throw new ServletException("Erreur lors de la récupération du patient", e);
             }

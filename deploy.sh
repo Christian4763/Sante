@@ -6,15 +6,15 @@ SRC_DIR="src/main/java"
 WEB_DIR="src/main/webapp"
 BUILD_DIR="build"
 LIB_DIR="lib"
-TOMCAT_WEBAPPS="/opt/apache-tomcat-11.0.26/webapps"
+TOMCAT_HOME="/opt/apache-tomcat-11.0.26"
+TOMCAT_WEBAPPS="$TOMCAT_HOME/webapps"
 SERVLET_API_JAR="$LIB_DIR/*"
-
 
 # Nettoyage et création du répertoire temporaire
 rm -rf $BUILD_DIR
 mkdir -p $BUILD_DIR/WEB-INF/classes
-#j l
-# Compilation des fichiers Java avec le JAR des Servlets
+
+# Compilation des fichiers Java avec les JAR de lib
 find $SRC_DIR -name "*.java" > sources.txt
 javac -cp "$SERVLET_API_JAR" -d $BUILD_DIR/WEB-INF/classes @sources.txt
 rm sources.txt
@@ -31,11 +31,18 @@ cd $BUILD_DIR || exit
 jar -cvf $APP_NAME.war *
 cd ..
 
+# Arrêt de Tomcat
+echo "Arrêt de Tomcat..."
+"$TOMCAT_HOME/bin/shutdown.sh" || true
+sleep 5
+
 # Déploiement dans Tomcat
 cp -f $BUILD_DIR/$APP_NAME.war $TOMCAT_WEBAPPS/
 
+# Démarrage de Tomcat
+echo "Démarrage de Tomcat..."
+"$TOMCAT_HOME/bin/startup.sh"
+
 echo ""
-
-echo "Déploiement terminé. Redémarrez Tomcat si nécessaire."
-
+echo "Déploiement terminé. Tomcat a été redémarré."
 echo ""

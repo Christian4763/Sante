@@ -58,7 +58,7 @@ public class MedecinServlet extends HttpServlet {
         if ("S".equals(action)) {
             try{
                 req.setAttribute("specialites", Specialite.select());
-                req.getRequestDispatcher("formMedecin.jsp").forward(req, res);
+                req.getRequestDispatcher("form.jsp").forward(req, res);
             } 
             catch(Exception e){
                 throw new ServletException("Erreur lors de la recuperation des specialites", e); 

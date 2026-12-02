@@ -11,7 +11,7 @@
     </servlet>
     <servlet-mapping>
         <servlet-name>PatientServlet</servlet-name>
-        <url-pattern>/patient</url-pattern>
+        <url-pattern>/Patient/patient</url-pattern>
     </servlet-mapping>
 
     <servlet>
@@ -20,6 +20,6 @@
     </servlet>
     <servlet-mapping>
         <servlet-name>MedecinServlet</servlet-name>
-        <url-pattern>/medecin</url-pattern>
+        <url-pattern>/Medecin/medecin</url-pattern>
     </servlet-mapping>
 </web-app>
