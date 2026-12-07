@@ -33,7 +33,7 @@ cd ..
 
 # Arrêt de Tomcat
 echo "Arrêt de Tomcat..."
-"$TOMCAT_HOME/bin/shutdown.sh" || true
+"$TOMCAT_HOME/bin/catalina.sh" stop || true
 sleep 5
 
 # Déploiement dans Tomcat
@@ -41,7 +41,7 @@ cp -f $BUILD_DIR/$APP_NAME.war $TOMCAT_WEBAPPS/
 
 # Démarrage de Tomcat
 echo "Démarrage de Tomcat..."
-"$TOMCAT_HOME/bin/startup.sh"
+"$TOMCAT_HOME/bin/catalina.sh" start
 
 echo ""
 echo "Déploiement terminé. Tomcat a été redémarré."
