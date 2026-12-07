@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.Vector" %>
+<%@ page import="java.util.List" %>
 <%@ page import="modele.*" %>
 <%
 if(request.getAttribute("medecins") == null) {
@@ -7,6 +8,13 @@ if(request.getAttribute("medecins") == null) {
     return;
 }
 Vector<Medecin> medecins = (Vector<Medecin>) request.getAttribute("medecins");
+
+// Valeurs du filtre (pour les réafficher dans le formulaire)
+String nomFiltre = request.getParameter("nom");
+nomFiltre = (nomFiltre == null) ? "" : nomFiltre.trim();
+nomFiltre = nomFiltre.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+String[] cochees = request.getParameterValues("specialites");
+List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_disponibles");
 %>
 
 <!DOCTYPE html>
@@ -20,6 +28,40 @@ Vector<Medecin> medecins = (Vector<Medecin>) request.getAttribute("medecins");
 <body>
     <div class="container container-large">
         <h1>Liste des médecins</h1>
+
+        <form action="medecin" method="get">
+            <input type="hidden" name="action" value="F">
+            <div class="form-group">
+                <label for="nom">Nom du médecin</label>
+                <input type="text" id="nom" name="nom" value="<%= nomFiltre %>">
+            </div>
+            <div class="form-group">
+                <label>Spécialités</label>
+                <div class="specialites-box">
+                <% if (dispo != null) {
+                    for (Specialite sp : dispo) {
+                        boolean coche = false;
+                        if (cochees != null) {
+                            for (String c : cochees) {
+                                if (c.equals(String.valueOf(sp.getId()))) { coche = true; }
+                            }
+                        }
+                %>
+                    <label class="specialite-item">
+                        <input type="checkbox" name="specialites" value="<%= sp.getId() %>" <%= coche ? "checked" : "" %>>
+                        <span><%= sp.getLibelle() %></span>
+                    </label>
+                <%  }
+                } %>
+                </div>
+            </div>
+            <div class="form-actions">
+                <input type="submit" value="Filtrer">
+            </div>
+            <div class="link">
+                <a href="medecin?action=L">Réinitialiser</a>
+            </div>
+        </form>
 
         <% if (medecins == null || medecins.isEmpty()) { %>
             <p class="empty">Aucun médecin enregistré.</p>

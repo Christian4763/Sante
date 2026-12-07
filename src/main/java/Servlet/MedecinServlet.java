@@ -13,6 +13,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import modele.Specialite;
 import modele.Medecin;
+import modele.FiltreMedecin;
 
 public class MedecinServlet extends HttpServlet {
 
@@ -57,7 +58,7 @@ public class MedecinServlet extends HttpServlet {
         String action = req.getParameter("action");
         if ("S".equals(action)) {
             try{
-                req.setAttribute("specialites", Specialite.select());
+                req.setAttribute("specialites", Specialite.findAll());
                 req.getRequestDispatcher("form.jsp").forward(req, res);
             } 
             catch(Exception e){
@@ -66,11 +67,36 @@ public class MedecinServlet extends HttpServlet {
         }
         else if ("L".equals(action)) {
             try{
-                req.setAttribute("medecins", Medecin.select());
+                req.setAttribute("specialites_disponibles", Specialite.viewDispo());
+                req.setAttribute("medecins", Medecin.findAll());
                 req.getRequestDispatcher("liste.jsp").forward(req, res);
             } 
             catch(Exception e){
                 throw new ServletException("Erreur lors de la recuperation des medecins", e); 
+            }
+        }
+        else if ("F".equals(action)) {
+            String nom = req.getParameter("nom");
+            String[] spe = req.getParameterValues("specialites");
+            List<Specialite> specialites = new Vector<>();
+            if (spe != null) {
+                for (String idSpe : spe) {
+                    try {
+                        Specialite s = new Specialite(Integer.parseInt(idSpe));
+                        specialites.add(s);
+                    } catch (NumberFormatException e) {
+                        // identifiant invalide : ignoré
+                    }
+                }
+            }
+            FiltreMedecin filtre = new FiltreMedecin(nom, specialites);
+            try{
+                req.setAttribute("specialites_disponibles", Specialite.viewDispo());
+                req.setAttribute("medecins", Medecin.findByFilter(filtre));
+                req.getRequestDispatcher("liste.jsp").forward(req, res);
+            } 
+            catch(Exception e){
+                throw new ServletException("Erreur lors de la recuperation des medecins filtrés", e); 
             }
         }
     }

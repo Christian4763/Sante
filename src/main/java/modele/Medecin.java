@@ -94,7 +94,7 @@ public class Medecin {
         this.specialites = specialites;
     }
 
-    // Constructeur avec id : utilisé par select() et findById() (données déjà validées en base)
+    // Constructeur avec id : utilisé par findAll() et findById() (données déjà validées en base)
     public Medecin(int id, String nom, String prenom, char genre, LocalDate dateNaissance, String lieuNaissance, int numTel, long CIN, String adresse, List<Specialite> specialites) {
         this.id = id;
         this.nom = nom;
@@ -134,7 +134,7 @@ public class Medecin {
         try {
             connexion = util.Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
-            p.setInt(1, (select().size()+1));
+            p.setInt(1, (findAll().size()+1));
             p.setString(2, this.getNom());
             p.setString(3, this.getPrenom());
             p.setString(4, String.valueOf(this.getGenre()));
@@ -146,7 +146,7 @@ public class Medecin {
             p.executeUpdate();
             connexion.commit();
             if(!this.getSpecialites().isEmpty() || this.getSpecialites().size() > 0){
-                int lastInsertedId = select().size();
+                int lastInsertedId = findAll().size();
                 for (Specialite specialite : specialites) {
                     String sqll = "insert into t_medecin_spe (id_medecin, id_specialite) "
                 + "values (?, ?)";
@@ -218,7 +218,7 @@ public class Medecin {
         return resultat;
     }
 
-    public static Vector<Medecin> select() throws Exception{
+    public static Vector<Medecin> findAll() throws Exception{
         Connection connexion = null;
         String sql = "select * from t_medecin order by id";
         String sqll = "SELECT s.id, s.libelle FROM t_specialite s "
@@ -253,6 +253,56 @@ public class Medecin {
                     rs.getString("adresse"),
                     specialites
                 );
+                liste.add(cl);
+            }
+            return liste;
+        } catch (Exception e) {
+            throw e;
+        }finally{
+            if(connexion != null){
+                connexion.close();
+            }
+        }
+    }
+
+    public static Vector<Medecin> findByFilter(FiltreMedecin filtre) throws Exception {
+        Connection connexion = null;
+        boolean avecNom = filtre.getNom() != null && !filtre.getNom().trim().isEmpty();
+        boolean avecSpecialites = filtre.getSpecialites() != null && !filtre.getSpecialites().isEmpty();
+        String sql = "SELECT m.* FROM t_medecin m "
+                + "LEFT JOIN t_medecin_spe ms ON m.id = ms.id_medecin "
+                + "LEFT JOIN t_specialite s ON ms.id_specialite = s.id "
+                + "WHERE 1 = 1 ";
+        if(avecNom) {
+            sql += " AND m.nom LIKE ?";
+        }
+        if (avecSpecialites) {
+            sql += " AND s.id IN (";
+            for (int i = 0; i < filtre.getSpecialites().size(); i++) {
+                sql += "?";
+                if (i < filtre.getSpecialites().size() - 1) {
+                    sql += ",";
+                }
+            }
+            sql += ")";
+        }
+        sql += " GROUP BY m.id ORDER BY m.id";
+        Vector<Medecin> liste = new Vector<Medecin>();
+        try {
+            connexion = util.Utildb.connexion();
+            PreparedStatement p = connexion.prepareStatement(sql);
+            int index = 1;
+            if (avecNom) {
+                p.setString(index++, "%" + filtre.getNom().trim() + "%");
+            }
+            if (avecSpecialites) {
+                for (int i = 0; i < filtre.getSpecialites().size(); i++) {
+                    p.setInt(index++, filtre.getSpecialites().get(i).getId());
+                }
+            }
+            ResultSet rs = p.executeQuery();
+            while(rs.next()){
+                Medecin cl = findById(rs.getInt("id"));
                 liste.add(cl);
             }
             return liste;
