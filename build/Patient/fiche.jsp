@@ -9,8 +9,7 @@ Patient patient = (Patient) request.getAttribute("patient");
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Détails du patient</title>
-    <link rel="stylesheet" href="../css/style.css">
+    <title>Fiche du patient</title>
 </head>
 <body>
     <div class="container">
@@ -45,9 +44,90 @@ Patient patient = (Patient) request.getAttribute("patient");
             </div>
         </div>
 
+        <div id="consultation">
+
+        </div>
+
         <div class="link">
-            <a href="patient?action=L">Retour à la liste</a>
+            <button type="button" onclick="voirConsultations()">Voir les consultations</button>
+            <a href="<%= request.getContextPath() %>/Patient/patient?action=L">Retour à la liste</a>
         </div>
     </div>
 </body>
+<script>    
+    async function voirConsultations(){
+        try {
+            const id = <%= patient.getId() %>;
+
+            const reponse = await fetch('<%= request.getContextPath() %>/Patient/patient?action=C&id=' + id);
+
+            if (!reponse.ok) {
+                const err = await reponse.json();
+                throw new Error(err.erreur || "Erreur " + reponse.status);
+            }
+
+            const p = await reponse.json();
+
+            const div = document.getElementById("consultation");
+            const table = document.createElement("table");
+
+            let tr = document.createElement("tr");
+            let th = document.createElement("th");
+
+            th.textContent = "Id";
+            tr.appendChild(th);
+
+            th = document.createElement("th");
+            th.textContent = "Nom et prenom du medecin";
+            tr.appendChild(th);
+
+            th = document.createElement("th");
+            th.textContent = "Etablissement";
+            tr.appendChild(th);
+
+            th = document.createElement("th");
+            th.textContent = "Date de consultation";
+            tr.appendChild(th);
+
+            th = document.createElement("th");
+            th.textContent = "Diagnostic";
+            tr.appendChild(th);
+
+            table.appendChild(tr);
+
+            p.forEach(c => {
+                tr = document.createElement("tr");
+
+                let td = document.createElement("td");
+                td.textContent = c.id;
+                tr.appendChild(td);
+
+                td = document.createElement("td");
+                td.textContent = c.medecin.nom + " " + c.medecin.prenom;
+                tr.appendChild(td);
+
+                td = document.createElement("td");
+                td.textContent = c.etablissement.libelle;
+                tr.appendChild(td);
+
+                td = document.createElement("td");
+                td.textContent = c.date;
+                tr.appendChild(td);
+
+                td = document.createElement("td");
+                td.textContent = c.diagnostic;
+                tr.appendChild(td);
+
+                table.appendChild(tr);
+            });
+
+            div.innerHTML = "";
+            div.appendChild(table);
+
+        } catch (e) {
+            document.getElementById("consultation").innerText = e.message;
+        }
+    }
+
+</script>
 </html>

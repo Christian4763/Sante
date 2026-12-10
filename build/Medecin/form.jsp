@@ -7,14 +7,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Formulaire de médecin</title>
-    <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
     <div class="container">
         <h1>ETU004763</h1>
         <h1>Formulaire de médecin</h1>
 
-        <form action="medecin" method="post" onsubmit="return verifier()">
+        <form action="<%= request.getContextPath() %>/Medecin/medecin" method="post" onsubmit="return verifier()">
 
             <div class="form-row">
                 <div class="form-group">
@@ -81,7 +80,7 @@
                     }
                 }
                 else{
-                    response.sendRedirect("medecin?action=S");
+                    response.sendRedirect(request.getContextPath() + "/Medecin/medecin?action=S");
                 }
                 %>
                 </div>
@@ -90,7 +89,7 @@
                 <input type="submit" value="Soumettre">
             </div>
             <div class="link">
-                <a href="medecin?action=L">La liste des médecins</a>
+                <a href="<%= request.getContextPath() %>/Medecin/medecin?action=L">La liste des médecins</a>
             </div>
         </form>
     </div>

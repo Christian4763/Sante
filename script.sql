@@ -9,7 +9,7 @@ CREATE TABLE t_patient(
     date_naissance DATE NOT NULL,
     lieu_naissance VARCHAR(255) NOT NULL,
     num_tel int,
-    CIN int,
+    CIN BIGINT,
     adresse VARCHAR(255) NOT NULL
 );
 
@@ -21,7 +21,7 @@ CREATE TABLE t_medecin(
     date_naissance DATE NOT NULL,
     lieu_naissance VARCHAR(255) NOT NULL,
     num_tel int,
-    CIN int,
+    CIN BIGINT,
     adresse VARCHAR(255) NOT NULL
 );
 
@@ -31,9 +31,11 @@ CREATE TABLE t_specialite(
 );
 
 CREATE TABLE t_medecin_spe(  
-    id int NOT NULL PRIMARY KEY,
+    id int NOT NULL PRIMARY KEY AUTO_INCREMENT,
     id_medecin int NOT NULL,
-    id_specialite int NOT NULL
+    id_specialite int NOT NULL,
+    CONSTRAINT fk_ms_medecin FOREIGN KEY (id_medecin) REFERENCES t_medecin(id),
+    CONSTRAINT fk_ms_specialite FOREIGN KEY (id_specialite) REFERENCES t_specialite(id)
 );
 
 INSERT INTO t_specialite(id, libelle) VALUES
@@ -194,5 +196,61 @@ INSERT INTO t_medecin_spe (id, id_medecin, id_specialite) VALUES
 CREATE OR REPLACE VIEW t_spe_dispo as 
     SELECT s.id, s.libelle FROM t_medecin_spe ms 
     JOIN t_specialite s ON ms.id_specialite = s.id 
-    GROUP BY s.libelle 
+    GROUP BY s.id, s.libelle 
     ORDER BY s.id;
+
+CREATE TABLE t_etablissement (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    libelle VARCHAR(150) NOT NULL
+);
+
+INSERT INTO t_etablissement (libelle) VALUES
+('Centre de sante Alasora'),
+('Centre de sante Andohalo'),
+('Centre de sante Ankadikely Ilafy'),
+('Centre Infectiologie Charles Merieux'),
+('Centre Medical 67 Hectares'),
+('Centre Medical Isotry'),
+('CHU Andohatapenaka'),
+('CHU Anosiala'),
+('CHU Fenoarivo'),
+('CHU Gynecologie Obstetrique Befelatanana'),
+('CHU Joseph Ravoahangy Andrianavalona'),
+('CHU Joseph Raseta Befelatanana'),
+('CHU Mere Enfant Tsaralalana'),
+('CHU Sante Mentale Anjanamasina'),
+('Clinique Aina Henintsoa'),
+('Clinique Esperance'),
+('Clinique Fidy'),
+('Clinique Gyneco Obstetrique Noa'),
+('Clinique Imaho'),
+('Clinique La Serenite'),
+('Clinique Mere Enfant Antsakaviro'),
+('Clinique Miadana'),
+('Clinique Nathan'),
+('Clinique Saint Francois d Assise'),
+('Clinique et Maternite d Anosibe'),
+('Espace Medical Ambodivona'),
+('Health Labo'),
+('Hopital Militaire CENHOSOA'),
+('Institut Pasteur de Madagascar'),
+('Polyclinique d Ilafy');
+
+CREATE TABLE t_consultation (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_medecin INT NOT NULL,
+    id_patient INT NOT NULL,
+    id_etablissement INT NOT NULL,
+    date_consultation DATE NOT NULL,
+    poids DECIMAL(5,2),
+    temperature DECIMAL(4,2),
+    BPM INT,
+    tension_systolique INT,
+    tension_diastolique INT,
+    symptome TEXT,
+    diagnostic TEXT,
+
+    CONSTRAINT fk_consultation_medecin FOREIGN KEY (id_medecin) REFERENCES t_medecin(id),
+    CONSTRAINT fk_consultation_patient FOREIGN KEY (id_patient) REFERENCES t_patient(id),
+    CONSTRAINT fk_consultation_etablissement FOREIGN KEY (id_etablissement) REFERENCES t_etablissement(id)
+);

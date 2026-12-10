@@ -5,14 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Formulaire de patient</title>
-    <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
     <div class="container">
         <h1>ETU004763</h1>
         <h1>Formulaire de patient</h1>
 
-        <form action="patient" method="post" onsubmit="return verifier()">
+        <form action="<%= request.getContextPath() %>/Patient/patient" method="post" onsubmit="return verifier()">
 
             <div class="form-row">
                 <div class="form-group">
@@ -65,7 +64,7 @@
                 <input type="submit" value="Soumettre">
             </div>
             <div class="link">
-                <a href="patient?action=L">La liste des patients</a>
+                <a href="<%= request.getContextPath() %>/Patient/patient?action=L">La liste des patients</a>
             </div>
         </form>
     </div>

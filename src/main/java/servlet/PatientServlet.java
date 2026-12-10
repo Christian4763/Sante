@@ -1,9 +1,11 @@
-package Servlet;
+package servlet;
 
 import modele.Patient;
+import modele.Consultation;
 import java.time.LocalDate;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.util.List;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -79,12 +81,37 @@ public class PatientServlet extends HttpServlet {
             } catch (Exception e) {
                 throw new ServletException("Erreur lors de la récupération du patient", e);
             }
-        } else if("L".equals(action)) {
+        }
+        else if("L".equals(action)) {
             try {
                 req.setAttribute("patients", Patient.findAll());
                 req.getRequestDispatcher("liste.jsp").forward(req, res);
             } catch (Exception e) {
                 throw new ServletException("Erreur lors de la récupération des patients", e);
+            }
+        }
+        else if("C".equals(action)){
+            try{
+                res.setHeader("Access-Control-Allow-Origin", "*");
+                int id = Integer.parseInt(req.getParameter("id"));
+                List<Consultation> consultations = Consultation.findByIdPatient(id);
+                
+                res.setContentType("application/json");
+                res.setCharacterEncoding("UTF-8");
+                
+                if (consultations == null) {
+                    res.setStatus(HttpServletResponse.SC_NOT_FOUND);
+                    res.getWriter().write("{\"erreur\":\"Aucune consultation\"}");
+                    return;
+                }
+
+                Gson g = new GsonBuilder()
+                    .registerTypeAdapter(LocalDate.class,
+                        (JsonSerializer<LocalDate>) (d, t, c) -> new JsonPrimitive(d.toString()))
+                    .create();
+                res.getWriter().write(g.toJson(consultations));
+            } catch(Exception e){
+                throw new ServletException("Erreur lors de la récupération des consultations", e);
             }
         }
         else if (action == null) {

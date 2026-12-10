@@ -3,7 +3,7 @@
 <%@ page import="modele.*" %>
 <%
 if(request.getAttribute("patients") == null) {
-    response.sendRedirect("patient?action=L");
+    response.sendRedirect(request.getContextPath() + "/Patient/patient?action=L");
     return;
 }
 Vector<Patient> patients = (Vector<Patient>) request.getAttribute("patients");
@@ -15,7 +15,6 @@ Vector<Patient> patients = (Vector<Patient>) request.getAttribute("patients");
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Liste des patients</title>
-    <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
     <div class="container container-large">
@@ -34,7 +33,7 @@ Vector<Patient> patients = (Vector<Patient>) request.getAttribute("patients");
                     <div class="patient-header">
                         <span class="patient-number"><%= numero++ %></span>
                         <span class="patient-name">
-                            <a href="patient?action=F&id=<%= patient.getId() %>">
+                            <a href="<%= request.getContextPath() %>/Patient/patient?action=F&id=<%= patient.getId() %>">
                                 <%= patient.getNom() %> <%= patient.getPrenom() %>
                             </a>
                         </span>
@@ -48,17 +47,19 @@ Vector<Patient> patients = (Vector<Patient>) request.getAttribute("patients");
             %>
             </div>
         <div class="link">
-            ajouter : <a href="form.jsp">Formulaire</a>
+            ajouter : <a href="<%= request.getContextPath() %>/Patient/form.jsp">Formulaire</a>
         </div>
     </div>
 
     <script>
     document.querySelectorAll('.btn-supprimer').forEach(function (btn) {
         btn.addEventListener('click', function () {
-            if (!confirm('Supprimer ?')) return;
+            if (!confirm('Supprimer ?')){
+                return
+            };
 
             const id = btn.dataset.id;
-            fetch('patient', {
+            fetch('<%= request.getContextPath() %>/Patient/patient', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: 'action=S&id=' + encodeURIComponent(id)

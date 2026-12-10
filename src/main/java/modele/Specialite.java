@@ -5,8 +5,6 @@ import util.Utildb;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.time.LocalDate;
-import java.util.List;
 import java.util.Vector;
 
 public class Specialite {
@@ -40,7 +38,7 @@ public class Specialite {
                 + "values (?, ?)";
       
         try {
-            connexion = util.Utildb.connexion();
+            connexion = Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
             p.setInt(1, (findAll().size()+1));
             p.setString(2, this.getLibelle());
@@ -88,7 +86,7 @@ public class Specialite {
         String sql = "select * from t_spe_dispo";
         Vector<Specialite> liste = new Vector<Specialite>();
         try {
-            connexion = util.Utildb.connexion();
+            connexion = Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
             ResultSet rs = p.executeQuery();
             while(rs.next()){

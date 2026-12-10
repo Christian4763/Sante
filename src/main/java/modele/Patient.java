@@ -1,11 +1,11 @@
 package modele;
 
-import util.Utildb;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.time.LocalDate;
 import java.util.Vector;
+import util.Utildb;
 
 public class Patient {
     private int id;
@@ -121,7 +121,7 @@ public class Patient {
                 + "values (?, ?, ?, ?, ?, ?, ?, ?, ?)";
       
         try {
-            connexion = util.Utildb.connexion();
+            connexion = Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
             p.setInt(1, (findAll().size()+1));
             p.setString(2, this.getNom());
@@ -151,7 +151,7 @@ public class Patient {
         String sql = "update t_patient set "+colonne+" = ? where id = ?";
       
         try {
-            connexion = util.Utildb.connexion();
+            connexion = Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
             p.setObject(1, change);
             p.setInt(2, id);
@@ -175,7 +175,7 @@ public class Patient {
         String sqll = "update t_patient set id= id-1 where id > ?";
 
         try {
-            connexion = util.Utildb.connexion();
+            connexion = Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
             p.setInt(1, id);
             p.executeUpdate();
@@ -201,7 +201,7 @@ public class Patient {
 
         String sql = "SELECT * from t_patient where id = ?";
         try {
-            connexion = util.Utildb.connexion();
+            connexion = Utildb.connexion();
             PreparedStatement ps = connexion.prepareStatement(sql);
             ps.setInt(1, id);
             try(ResultSet rs = ps.executeQuery()){
@@ -234,7 +234,7 @@ public class Patient {
         String sql = "select * from t_patient order by id";
         Vector<Patient> liste = new Vector<Patient>();
         try {
-            connexion = util.Utildb.connexion();
+            connexion = Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
             ResultSet rs = p.executeQuery();
             while(rs.next()){

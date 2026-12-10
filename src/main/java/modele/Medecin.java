@@ -132,7 +132,7 @@ public class Medecin {
                 + "values (?, ?, ?, ?, ?, ?, ?, ?, ?)";
       
         try {
-            connexion = util.Utildb.connexion();
+            connexion = Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
             p.setInt(1, (findAll().size()+1));
             p.setString(2, this.getNom());
@@ -178,7 +178,7 @@ public class Medecin {
                 + "JOIN t_medecin_spe ms ON s.id = ms.id_specialite "
                 + "WHERE ms.id_medecin = ?";
         try {
-            connexion = util.Utildb.connexion();
+            connexion = Utildb.connexion();
             PreparedStatement ps1 = connexion.prepareStatement(sqll);
             ps1.setInt(1, id);
             ResultSet rs1 = ps1.executeQuery();
@@ -209,6 +209,9 @@ public class Medecin {
                 }
             }
         }catch(Exception e){
+            if(connexion != null){
+                connexion.rollback();
+            }
             throw e;
         }finally{
             if(connexion != null){
@@ -226,7 +229,7 @@ public class Medecin {
                 + "WHERE ms.id_medecin = ?";
         Vector<Medecin> liste = new Vector<Medecin>();
         try {
-            connexion = util.Utildb.connexion();
+            connexion = Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
             ResultSet rs = p.executeQuery();
             while(rs.next()){
@@ -289,7 +292,7 @@ public class Medecin {
         sql += " GROUP BY m.id ORDER BY m.id";
         Vector<Medecin> liste = new Vector<Medecin>();
         try {
-            connexion = util.Utildb.connexion();
+            connexion = Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
             int index = 1;
             if (avecNom) {

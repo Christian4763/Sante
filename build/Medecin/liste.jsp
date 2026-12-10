@@ -19,7 +19,7 @@
 %>
 <%
 if(request.getAttribute("medecins") == null) {
-    response.sendRedirect("medecin?action=L");
+    response.sendRedirect(request.getContextPath() + "/Medecin/medecin?action=L");
     return;
 }
 Vector<Medecin> medecins = (Vector<Medecin>) request.getAttribute("medecins");
@@ -38,13 +38,12 @@ List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_di
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Liste des médecins</title>
-    <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
     <div class="container container-large">
         <h1>Liste des médecins</h1>
 
-        <form action="medecin" method="get">
+        <form action="<%= request.getContextPath() %>/Medecin/medecin" method="get">
             <input type="hidden" name="action" value="F">
             <div class="form-group">
                 <label for="nom">Nom du médecin</label>
@@ -74,7 +73,7 @@ List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_di
                 <input type="submit" value="Filtrer">
             </div>
             <div class="link">
-                <a href="medecin?action=L">Réinitialiser</a>
+                <a href="<%= request.getContextPath() %>/Medecin/medecin?action=L">Réinitialiser</a>
             </div>
         </form>
 
@@ -118,7 +117,7 @@ List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_di
             </div>
         <% } %>
         <div class="link">
-            ajouter : <a href="form.jsp">Formulaire</a>
+            ajouter : <a href="<%= request.getContextPath() %>/Medecin/form.jsp">Formulaire</a>
         </div>
     </div>
 
