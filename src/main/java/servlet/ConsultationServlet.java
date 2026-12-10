@@ -38,7 +38,7 @@ public class ConsultationServlet extends HttpServlet {
         } catch (Exception e) {
             throw new ServletException("Erreur lors de l'enregistrement de la consultation", e);
         }
-        res.sendRedirect("consultation?action=S");
+        res.sendRedirect(req.getContextPath() + "/Consultation/consultation?action=S");
     }
 
     protected void doGet(HttpServletRequest req, HttpServletResponse res)

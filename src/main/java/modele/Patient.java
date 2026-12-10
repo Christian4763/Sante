@@ -122,8 +122,12 @@ public class Patient {
       
         try {
             connexion = Utildb.connexion();
+            PreparedStatement pMax = connexion.prepareStatement("select coalesce(max(id), 0) + 1 from t_patient");
+            ResultSet rsMax = pMax.executeQuery();
+            rsMax.next();
+            int nouvelId = rsMax.getInt(1);
             PreparedStatement p = connexion.prepareStatement(sql);
-            p.setInt(1, (findAll().size()+1));
+            p.setInt(1, nouvelId);
             p.setString(2, this.getNom());
             p.setString(3, this.getPrenom());
             p.setString(4, String.valueOf(this.getGenre()));

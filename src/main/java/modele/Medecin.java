@@ -133,8 +133,12 @@ public class Medecin {
       
         try {
             connexion = Utildb.connexion();
+            PreparedStatement pMax = connexion.prepareStatement("select coalesce(max(id), 0) + 1 from t_medecin");
+            ResultSet rsMax = pMax.executeQuery();
+            rsMax.next();
+            int nouvelId = rsMax.getInt(1);
             PreparedStatement p = connexion.prepareStatement(sql);
-            p.setInt(1, (findAll().size()+1));
+            p.setInt(1, nouvelId);
             p.setString(2, this.getNom());
             p.setString(3, this.getPrenom());
             p.setString(4, String.valueOf(this.getGenre()));
@@ -146,7 +150,7 @@ public class Medecin {
             p.executeUpdate();
             connexion.commit();
             if(!this.getSpecialites().isEmpty() || this.getSpecialites().size() > 0){
-                int lastInsertedId = findAll().size();
+                int lastInsertedId = nouvelId;
                 for (Specialite specialite : specialites) {
                     String sqll = "insert into t_medecin_spe (id_medecin, id_specialite) "
                 + "values (?, ?)";
