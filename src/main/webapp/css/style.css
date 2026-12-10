@@ -456,6 +456,83 @@ input[type="submit"]:active {
     flex-shrink: 0;
 }
 
+/* ---------- Tableau des médecins ---------- */
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: var(--rayon-champ);
+    background-color: var(--couleur-carte);
+}
+
+.table-medecins {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.table-medecins th {
+    text-align: left;
+    padding: 10px 14px;
+    background-color: var(--couleur-surface);
+    color: var(--couleur-texte-clair);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--couleur-bordure);
+}
+
+.table-medecins td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: middle;
+}
+
+.table-medecins tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.table-medecins tbody tr:hover {
+    background-color: var(--couleur-principale-subtil);
+}
+
+.discret {
+    color: var(--couleur-texte-clair);
+}
+
+.specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.puce {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background-color: var(--couleur-principale-subtil);
+    border: 1px solid var(--couleur-principale-clair);
+    color: var(--couleur-principale-fonce);
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.puce-cachee {
+    display: none;
+}
+
+.specs.ouvert .puce-cachee {
+    display: inline-block;
+}
+
+.puce-bouton {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.puce-bouton:hover {
+    background-color: var(--couleur-principale-clair);
+}
+
 /* ---------- Mobile ---------- */
 @media (max-width: 600px) {
     body {

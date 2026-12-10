@@ -50,7 +50,7 @@ public class MedecinServlet extends HttpServlet {
         } catch (Exception e) {
             throw new ServletException("Erreur lors de l'enregistrement du medecin", e);
         }
-        res.sendRedirect("medecin?action=L");
+        res.sendRedirect("medecin");
     }
 
     protected void doGet(HttpServletRequest req, HttpServletResponse res)
@@ -63,16 +63,6 @@ public class MedecinServlet extends HttpServlet {
             } 
             catch(Exception e){
                 throw new ServletException("Erreur lors de la recuperation des specialites", e); 
-            }
-        }
-        else if ("L".equals(action)) {
-            try{
-                req.setAttribute("specialites_disponibles", Specialite.viewDispo());
-                req.setAttribute("medecins", Medecin.findAll());
-                req.getRequestDispatcher("liste.jsp").forward(req, res);
-            } 
-            catch(Exception e){
-                throw new ServletException("Erreur lors de la recuperation des medecins", e); 
             }
         }
         else if ("F".equals(action)) {
@@ -97,6 +87,16 @@ public class MedecinServlet extends HttpServlet {
             } 
             catch(Exception e){
                 throw new ServletException("Erreur lors de la recuperation des medecins filtrés", e); 
+            }
+        }
+        else{
+            try{
+                req.setAttribute("specialites_disponibles", Specialite.viewDispo());
+                req.setAttribute("medecins", Medecin.findAll());
+                req.getRequestDispatcher("liste.jsp").forward(req, res);
+            } 
+            catch(Exception e){
+                throw new ServletException("Erreur lors de la recuperation des medecins", e); 
             }
         }
     }
