@@ -22,6 +22,7 @@
         <%
             if(request.getAttribute("consultations") == null || request.getAttribute("patients") == null || request.getAttribute("etablissements") == null || request.getAttribute("medecins") == null){
                 response.sendRedirect(request.getContextPath() + "/Consultation/consultation?action=L");
+                return;
             }
             List<Consultation> consultations = (List<Consultation>) request.getAttribute("consultations");
 
@@ -122,7 +123,7 @@
             </div>
         <% } %>
         <div class="link">
-            ajouter : <a href="<%= request.getContextPath() %>/Consultation/form.jsp">Formulaire</a>
+            ajouter : <a href="<%= request.getContextPath() %>/Consultation/consultation?action=S">Formulaire</a>
         </div>
     </div>
 </body>

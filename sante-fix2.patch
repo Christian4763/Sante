@@ -1,0 +1,48 @@
+diff --git a/src/main/java/modele/Consultation.java b/src/main/java/modele/Consultation.java
+index ca0f08d..15d005c 100644
+--- a/src/main/java/modele/Consultation.java
++++ b/src/main/java/modele/Consultation.java
+@@ -292,6 +292,10 @@ public class Consultation {
+             }
+         }catch(Exception e){
+             throw e;
++        }finally{
++            if(connexion != null){
++                connexion.close();
++            }
+         }
+         return consultations;
+     }
+diff --git a/src/main/webapp/Consultation/fiche.jsp b/src/main/webapp/Consultation/fiche.jsp
+index 7394e6b..94826d1 100644
+--- a/src/main/webapp/Consultation/fiche.jsp
++++ b/src/main/webapp/Consultation/fiche.jsp
+@@ -3,6 +3,7 @@
+ <%
+     if(request.getAttribute("consultation") == null) {
+         response.sendRedirect(request.getContextPath() + "/Consultation/consultation?action=L");
++        return;
+     }
+     Consultation consultation = (Consultation) request.getAttribute("consultation");
+ %>
+diff --git a/src/main/webapp/Consultation/liste.jsp b/src/main/webapp/Consultation/liste.jsp
+index c6713da..799b1c6 100644
+--- a/src/main/webapp/Consultation/liste.jsp
++++ b/src/main/webapp/Consultation/liste.jsp
+@@ -22,6 +22,7 @@
+         <%
+             if(request.getAttribute("consultations") == null || request.getAttribute("patients") == null || request.getAttribute("etablissements") == null || request.getAttribute("medecins") == null){
+                 response.sendRedirect(request.getContextPath() + "/Consultation/consultation?action=L");
++                return;
+             }
+             List<Consultation> consultations = (List<Consultation>) request.getAttribute("consultations");
+ 
+@@ -122,7 +123,7 @@
+             </div>
+         <% } %>
+         <div class="link">
+-            ajouter : <a href="<%= request.getContextPath() %>/Consultation/form.jsp">Formulaire</a>
++            ajouter : <a href="<%= request.getContextPath() %>/Consultation/consultation?action=S">Formulaire</a>
+         </div>
+     </div>
+ </body>

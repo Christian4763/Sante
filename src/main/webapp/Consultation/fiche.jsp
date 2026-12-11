@@ -3,6 +3,7 @@
 <%
     if(request.getAttribute("consultation") == null) {
         response.sendRedirect(request.getContextPath() + "/Consultation/consultation?action=L");
+        return;
     }
     Consultation consultation = (Consultation) request.getAttribute("consultation");
 %>

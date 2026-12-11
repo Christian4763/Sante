@@ -292,6 +292,10 @@ public class Consultation {
             }
         }catch(Exception e){
             throw e;
+        }finally{
+            if(connexion != null){
+                connexion.close();
+            }
         }
         return consultations;
     }
