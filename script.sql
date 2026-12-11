@@ -10,7 +10,8 @@ CREATE TABLE t_patient(
     lieu_naissance VARCHAR(255) NOT NULL,
     num_tel int,
     CIN BIGINT,
-    adresse VARCHAR(255) NOT NULL
+    adresse VARCHAR(255) NOT NULL,
+    is_archived BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE TABLE t_medecin(  
@@ -22,7 +23,8 @@ CREATE TABLE t_medecin(
     lieu_naissance VARCHAR(255) NOT NULL,
     num_tel int,
     CIN BIGINT,
-    adresse VARCHAR(255) NOT NULL
+    adresse VARCHAR(255) NOT NULL,
+    is_archived BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE TABLE t_specialite(  
@@ -196,6 +198,8 @@ INSERT INTO t_medecin_spe (id, id_medecin, id_specialite) VALUES
 CREATE OR REPLACE VIEW t_spe_dispo as 
     SELECT s.id, s.libelle FROM t_medecin_spe ms 
     JOIN t_specialite s ON ms.id_specialite = s.id 
+    JOIN t_medecin m ON ms.id_medecin = m.id 
+    WHERE m.is_archived = false 
     GROUP BY s.id, s.libelle 
     ORDER BY s.id;
 

@@ -7,15 +7,6 @@
         if (s == null) return "";
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
     }
-    static String telephone(int n) {
-        if (n == 0) return "\u2014";
-        String s = "0" + n;
-        if (s.length() != 10) return s;
-        return s.substring(0, 3) + " " + s.substring(3, 5) + " " + s.substring(5, 8) + " " + s.substring(8);
-    }
-    static String genreLibelle(char g) {
-        return g == 'M' ? "Homme" : (g == 'F' ? "Femme" : "Autre");
-    }
 %>
 <%
 if(request.getAttribute("medecins") == null) {
@@ -83,7 +74,7 @@ List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_di
             <div class="table-wrap">
                 <table class="table-medecins">
                     <thead>
-                        <tr><th>Nom</th><th>Genre</th><th>Spécialités</th><th>Téléphone</th></tr>
+                        <tr><th>Nom</th><th>Genre</th><th>Spécialités</th><th></th></tr>
                     </thead>
                     <tbody>
                     <% for (Medecin medecin : medecins) {
@@ -91,7 +82,7 @@ List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_di
                     %>
                         <tr>
                             <td><strong><%= esc(medecin.getNom()) %> <%= esc(medecin.getPrenom()) %></strong></td>
-                            <td><span class="badge"><%= genreLibelle(medecin.getGenre()) %></span></td>
+                            <td><span class="badge"><%= medecin.getGenre() %></span></td>
                             <td>
                                 <% if (specs == null || specs.isEmpty()) { %>
                                     <span class="discret">&mdash;</span>
@@ -109,7 +100,7 @@ List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_di
                                     </div>
                                 <% } %>
                             </td>
-                            <td class="discret"><%= telephone(medecin.getNumTel()) %></td>
+                            <td><button type="button" class="btn-supprimer" data-id="<%= medecin.getId() %>">Supprimer</button></td>
                         </tr>
                     <% } %>
                     </tbody>
@@ -128,6 +119,32 @@ List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_di
         if (!bouton) return;
         var ouvert = bouton.closest('.specs').classList.toggle('ouvert');
         bouton.textContent = ouvert ? 'Réduire' : bouton.dataset.plus;
+    });
+
+    // Suppression (archivage) d'un médecin
+    document.querySelectorAll('.btn-supprimer').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (!confirm('Supprimer ce médecin ?')) return;
+
+            fetch('<%= request.getContextPath() %>/Medecin/medecin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'action=S&id=' + encodeURIComponent(btn.dataset.id)
+            })
+            .then(function (response) {
+                return response.json().then(function (data) {
+                    if (!response.ok || !data.success) {
+                        throw new Error(data.message || 'Erreur serveur');
+                    }
+                });
+            })
+            .then(function () {
+                window.location.href = '<%= request.getContextPath() %>/Medecin/medecin?action=L';
+            })
+            .catch(function (err) {
+                alert('Suppression impossible : ' + err.message);
+            });
+        });
     });
     </script>
 </body>

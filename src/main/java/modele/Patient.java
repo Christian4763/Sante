@@ -173,19 +173,16 @@ public class Patient {
         }
     }
 
-    public static void delete(int id) throws Exception{
+        public static void delete(int id) throws Exception{
         Connection connexion = null;
-        String sql = "delete from t_patient where id = ?";
-        String sqll = "update t_patient set id= id-1 where id > ?";
+        // Archivage : la ligne reste en base (les consultations gardent leur lien)
+        String sql = "update t_patient set is_archived = true where id = ?";
 
         try {
             connexion = Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
             p.setInt(1, id);
             p.executeUpdate();
-            PreparedStatement p1 = connexion.prepareStatement(sqll);
-            p1.setInt(1, id);
-            p1.executeUpdate();
             connexion.commit();
         } catch (Exception e) {
             if(connexion != null){
@@ -203,7 +200,7 @@ public class Patient {
         Patient resultat = null;
         Connection connexion = null;
 
-        String sql = "SELECT * from t_patient where id = ?";
+        String sql = "SELECT * from t_patient where id = ? and is_archived = false";
         try {
             connexion = Utildb.connexion();
             PreparedStatement ps = connexion.prepareStatement(sql);
@@ -235,7 +232,7 @@ public class Patient {
 
     public static Vector<Patient> findAll() throws Exception{
         Connection connexion = null;
-        String sql = "select * from t_patient order by id";
+        String sql = "select * from t_patient where is_archived = false order by id";
         Vector<Patient> liste = new Vector<Patient>();
         try {
             connexion = Utildb.connexion();

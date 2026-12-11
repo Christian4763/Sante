@@ -20,6 +20,21 @@ public class MedecinServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse res)
     throws ServletException, IOException {
 
+        // Suppression (appelée en AJAX, méthode POST)
+        if ("S".equals(req.getParameter("action"))) {
+            res.setContentType("application/json;charset=UTF-8");
+            try {
+                int id = Integer.parseInt(req.getParameter("id"));
+                Medecin.delete(id);
+                res.getWriter().write("{\"success\":true}");
+            } catch (Exception e) {
+                log("Suppression du medecin impossible", e);
+                res.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                res.getWriter().write("{\"success\":false,\"message\":\"Impossible de supprimer ce m\u00e9decin.\"}");
+            }
+            return;
+        }
+
         // Création d'un patient (formulaire)
         String nom = req.getParameter("nom");
         String prenom = req.getParameter("prenom");

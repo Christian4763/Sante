@@ -174,10 +174,19 @@ public class Medecin {
     }
 
     public static Medecin findById(int id) throws Exception {
+        return findById(id, false);
+    }
+
+    // Variante sans filtre d'archivage : sert a l'historique des consultations
+    public static Medecin findByIdAvecArchives(int id) throws Exception {
+        return findById(id, true);
+    }
+
+    private static Medecin findById(int id, boolean avecArchives) throws Exception {
         Medecin resultat = null;
         Connection connexion = null;
 
-        String sql = "SELECT * from t_medecin where id = ?";
+        String sql = "SELECT * from t_medecin where id = ?" + (avecArchives ? "" : " and is_archived = false");
         String sqll = "SELECT s.id, s.libelle FROM t_specialite s "
                 + "JOIN t_medecin_spe ms ON s.id = ms.id_specialite "
                 + "WHERE ms.id_medecin = ?";
@@ -227,7 +236,7 @@ public class Medecin {
 
     public static Vector<Medecin> findAll() throws Exception{
         Connection connexion = null;
-        String sql = "select * from t_medecin order by id";
+        String sql = "select * from t_medecin where is_archived = false order by id";
         String sqll = "SELECT s.id, s.libelle FROM t_specialite s "
                 + "JOIN t_medecin_spe ms ON s.id = ms.id_specialite "
                 + "WHERE ms.id_medecin = ?";
@@ -279,7 +288,7 @@ public class Medecin {
         String sql = "SELECT m.* FROM t_medecin m "
                 + "LEFT JOIN t_medecin_spe ms ON m.id = ms.id_medecin "
                 + "LEFT JOIN t_specialite s ON ms.id_specialite = s.id "
-                + "WHERE 1 = 1 ";
+                + "WHERE m.is_archived = false ";
         if(avecNom) {
             sql += " AND m.nom LIKE ?";
         }
@@ -314,6 +323,29 @@ public class Medecin {
             }
             return liste;
         } catch (Exception e) {
+            throw e;
+        }finally{
+            if(connexion != null){
+                connexion.close();
+            }
+        }
+    }
+
+    public static void delete(int id) throws Exception{
+        Connection connexion = null;
+        // Archivage : la ligne reste en base (les consultations gardent leur lien)
+        String sql = "update t_medecin set is_archived = true where id = ?";
+
+        try {
+            connexion = Utildb.connexion();
+            PreparedStatement p = connexion.prepareStatement(sql);
+            p.setInt(1, id);
+            p.executeUpdate();
+            connexion.commit();
+        } catch (Exception e) {
+            if(connexion != null){
+                connexion.rollback();
+            }
             throw e;
         }finally{
             if(connexion != null){
