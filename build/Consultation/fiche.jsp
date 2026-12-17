@@ -1,5 +1,11 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="modele.*" %>
+<%!
+    static String esc(String s) {
+        if (s == null) return "";
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+    }
+%>
 <%
     if(request.getAttribute("consultation") == null) {
         response.sendRedirect(request.getContextPath() + "/Consultation/consultation?action=L");
@@ -20,12 +26,12 @@
         <div class="patient-info">
             <div class="info-item">
                 <span class="info-label">Nom et prenom du patient</span>
-                <span class="info-value"><%= consultation.getPatient().getNom() %> <%= consultation.getPatient().getPrenom() %></span>
+                <span class="info-value"><%= esc(consultation.getPatient().getNom()) %> <%= esc(consultation.getPatient().getPrenom()) %></span>
             </div>
             <div class="info-item">
                 <span class="info-label">nom et prenom du medecin</span>
                 <span class="info-value">
-                    <%= consultation.getMedecin().getNom() %> <%= consultation.getMedecin().getPrenom() %>
+                    <%= esc(consultation.getMedecin().getNom()) %> <%= esc(consultation.getMedecin().getPrenom()) %>
                 </span>
             </div>
             <div class="info-item">
@@ -34,7 +40,7 @@
             </div>
             <div class="info-item">
                 <span class="info-label">Etablissement</span>
-                <span class="info-value"><%= consultation.getEtablissement().getLibelle() %></span>
+                <span class="info-value"><%= esc(consultation.getEtablissement().getLibelle()) %></span>
             </div>
             <div class="info-item">
                 <table>
@@ -56,11 +62,11 @@
             </div>
             <div class="info-item">
                 <span class="info-label">Symptômes :</span>
-                <span class="info-value"><%= consultation.getSymptomes() %></span>
+                <span class="info-value"><%= esc(consultation.getSymptomes()) %></span>
             </div>
             <div class="info-item">
                 <span class="info-label">Diagnostic :</span>
-                <span class="info-value"><%= consultation.getDiagnostic() %></span>
+                <span class="info-value"><%= esc(consultation.getDiagnostic()) %></span>
             </div>
         </div>
 
@@ -69,7 +75,6 @@
         </div>
 
         <div class="link">
-            <button type="button" onclick="voirConsultations()">Voir les consultations</button>
             <a href="<%= request.getContextPath() %>/Consultation/consultation?action=L">Retour à la liste</a>
         </div>
     </div>

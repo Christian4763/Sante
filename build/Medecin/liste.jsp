@@ -81,7 +81,7 @@ List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_di
                         List<Specialite> specs = medecin.getSpecialites();
                     %>
                         <tr>
-                            <td><strong><%= esc(medecin.getNom()) %> <%= esc(medecin.getPrenom()) %></strong></td>
+                            <td><a href="<%= request.getContextPath() %>/Medecin/medecin?action=D&id=<%= medecin.getId() %>"><strong><%= esc(medecin.getNom()) %> <%= esc(medecin.getPrenom()) %></strong></a></td>
                             <td><span class="badge"><%= medecin.getGenre() %></span></td>
                             <td>
                                 <% if (specs == null || specs.isEmpty()) { %>

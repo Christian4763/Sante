@@ -104,6 +104,22 @@ public class MedecinServlet extends HttpServlet {
                 throw new ServletException("Erreur lors de la recuperation des medecins filtrés", e); 
             }
         }
+        else if ("D".equals(action)) {
+            try {
+                int id = Integer.parseInt(req.getParameter("id"));
+                Medecin m = Medecin.findById(id);
+                if (m == null) {
+                    res.sendError(HttpServletResponse.SC_NOT_FOUND, "Medecin introuvable");
+                    return;
+                }
+                req.setAttribute("medecin", m);
+                req.getRequestDispatcher("fiche.jsp").forward(req, res);
+            } catch (NumberFormatException e) {
+                res.sendError(HttpServletResponse.SC_BAD_REQUEST, "id invalide");
+            } catch (Exception e) {
+                throw new ServletException("Erreur lors de la recuperation du medecin", e);
+            }
+        }
         else{
             try{
                 req.setAttribute("specialites_disponibles", Specialite.viewDispo());

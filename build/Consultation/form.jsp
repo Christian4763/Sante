@@ -1,6 +1,12 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.List" %>
 <%@ page import="modele.*" %>
+<%!
+    static String esc(String s) {
+        if (s == null) return "";
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+    }
+%>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -30,7 +36,7 @@
                     if (medecins != null) {
                         for (Medecin m : medecins) {
                     %>
-                        <option value="<%= m.getId() %>"><%= m.getNom() %> <%= m.getPrenom() %></option>
+                        <option value="<%= m.getId() %>"><%= esc(m.getNom()) %> <%= esc(m.getPrenom()) %></option>
                     <%
                         }
                     }
@@ -47,7 +53,7 @@
                     if (patients != null) {
                         for (Patient p : patients) {
                     %>
-                        <option value="<%= p.getId() %>"><%= p.getNom() %> <%= p.getPrenom() %></option>
+                        <option value="<%= p.getId() %>"><%= esc(p.getNom()) %> <%= esc(p.getPrenom()) %></option>
                     <%
                         }
                     }
@@ -64,7 +70,7 @@
                     if (etablissements != null) {
                         for (Etablissement e : etablissements) {
                     %>
-                        <option value="<%= e.getId() %>"><%= e.getLibelle() %></option>
+                        <option value="<%= e.getId() %>"><%= esc(e.getLibelle()) %></option>
                     <%
                         }
                     }

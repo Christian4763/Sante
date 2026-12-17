@@ -39,7 +39,7 @@
                     if (medecins != null) {
                         for (Medecin m : medecins) {
                     %>
-                        <option value="<%= m.getId() %>"><%= m.getNom() %> <%= m.getPrenom() %></option>
+                        <option value="<%= m.getId() %>"><%= esc(m.getNom()) %> <%= esc(m.getPrenom()) %></option>
                     <%
                         }
                     }
@@ -55,7 +55,7 @@
                     if (patients != null) {
                         for (Patient p : patients) {
                     %>
-                        <option value="<%= p.getId() %>"><%= p.getNom() %> <%= p.getPrenom() %></option>
+                        <option value="<%= p.getId() %>"><%= esc(p.getNom()) %> <%= esc(p.getPrenom()) %></option>
                     <%
                         }
                     }
@@ -71,7 +71,7 @@
                     if (etablissements != null) {
                         for (Etablissement e : etablissements) {
                     %>
-                        <option value="<%= e.getId() %>"><%= e.getLibelle() %></option>
+                        <option value="<%= e.getId() %>"><%= esc(e.getLibelle()) %></option>
                     <%
                         }
                     }
@@ -105,7 +105,7 @@
                                 <strong><%= consultation.getDate().format(java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy")) %></strong>
                             </td>
                             <td>
-                                <strong><%= consultation.getEtablissement().getLibelle() %></strong>
+                                <strong><%= esc(consultation.getEtablissement().getLibelle()) %></strong>
                             </td>
                             <td>
                                 <strong><%= esc(consultation.getMedecin().getNom()) %> <%= esc(consultation.getMedecin().getPrenom()) %></strong>
