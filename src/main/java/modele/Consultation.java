@@ -340,7 +340,7 @@ public class Consultation {
     public static Vector<Consultation> findByIdMedecin(int idMedecin) throws Exception{
         Vector<Consultation> consultations = new Vector<Consultation>();
         Connection connexion = null;
-        String sql = "SELECT * FROM t_consultation c JOIN t_medecin m ON c.id_medecin = m.id JOIN t_patient p ON c.id_patient = p.id JOIN t_etablissement e ON c.id_etablissement = e.id WHERE c.id_medecin = ? AND m.is_archived = false";
+        String sql = "SELECT * FROM t_consultation c JOIN t_medecin m ON c.id_medecin = m.id JOIN t_patient p ON c.id_patient = p.id JOIN t_etablissement e ON c.id_etablissement = e.id WHERE c.id_medecin = ? AND m.is_archived = false AND p.is_archived = false";
         try {
             connexion = Utildb.connexion();
             PreparedStatement ps = connexion.prepareStatement(sql);

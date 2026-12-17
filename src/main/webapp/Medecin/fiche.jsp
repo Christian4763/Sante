@@ -79,7 +79,7 @@ List<Specialite> specs = medecin.getSpecialites();
 
         <div class="link">
             <button type="button" onclick="voirConsultations()">Voir les consultations</button>
-            <a href="<%= request.getContextPath() %>/Patient/patient?action=L">Retour à la liste</a>
+            <a href="<%= request.getContextPath() %>/Medecin/medecin?action=L">Retour à la liste</a>
         </div>
     </div>
 
