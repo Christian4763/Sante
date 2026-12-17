@@ -11,9 +11,15 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonSerializer;
+
 import modele.Specialite;
 import modele.Medecin;
 import modele.FiltreMedecin;
+import modele.Consultation;
 
 public class MedecinServlet extends HttpServlet {
 
@@ -118,6 +124,30 @@ public class MedecinServlet extends HttpServlet {
                 res.sendError(HttpServletResponse.SC_BAD_REQUEST, "id invalide");
             } catch (Exception e) {
                 throw new ServletException("Erreur lors de la recuperation du medecin", e);
+            }
+        }
+        else if("C".equals(action)){
+            try{
+                res.setHeader("Access-Control-Allow-Origin", "*");
+                int id = Integer.parseInt(req.getParameter("id"));
+                List<Consultation> consultations = Consultation.findByIdMedecin(id);
+                
+                res.setContentType("application/json");
+                res.setCharacterEncoding("UTF-8");
+                
+                if (consultations == null) {
+                    res.setStatus(HttpServletResponse.SC_NOT_FOUND);
+                    res.getWriter().write("{\"erreur\":\"Aucune consultation\"}");
+                    return;
+                }
+
+                Gson g = new GsonBuilder()
+                    .registerTypeAdapter(LocalDate.class,
+                        (JsonSerializer<LocalDate>) (d, t, c) -> new JsonPrimitive(d.toString()))
+                    .create();
+                res.getWriter().write(g.toJson(consultations));
+            } catch(Exception e){
+                throw new ServletException("Erreur lors de la récupération des consultations", e);
             }
         }
         else{

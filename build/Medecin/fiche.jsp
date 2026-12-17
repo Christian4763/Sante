@@ -73,36 +73,97 @@ List<Specialite> specs = medecin.getSpecialites();
                 </span>
             </div>
         </div>
+        <div id="consultation">
+
+        </div>
 
         <div class="link">
-            <button type="button" id="btn-supprimer" data-id="<%= medecin.getId() %>">Supprimer</button>
-            <a href="<%= request.getContextPath() %>/Medecin/medecin?action=L">Retour à la liste</a>
+            <button type="button" onclick="voirConsultations()">Voir les consultations</button>
+            <a href="<%= request.getContextPath() %>/Patient/patient?action=L">Retour à la liste</a>
         </div>
     </div>
 
     <script>
-    document.getElementById('btn-supprimer').addEventListener('click', function () {
-        if (!confirm('Supprimer ce médecin ?')) return;
+        async function voirConsultations(){
+        try {
+            const id = <%= medecin.getId() %>;
 
-        fetch('<%= request.getContextPath() %>/Medecin/medecin', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: 'action=S&id=' + encodeURIComponent(this.dataset.id)
-        })
-        .then(function (response) {
-            return response.json().then(function (data) {
-                if (!response.ok || !data.success) {
-                    throw new Error(data.message || 'Erreur serveur');
-                }
+            const reponse = await fetch('<%= request.getContextPath() %>/Medecin/medecin?action=C&id=' + id);
+
+            if (!reponse.ok) {
+                const err = await reponse.json();
+                throw new Error(err.erreur || "Erreur " + reponse.status);
+            }
+
+            const p = await reponse.json();
+
+            const div = document.getElementById("consultation");
+            const table = document.createElement("table");
+
+            let tr = document.createElement("tr");
+            let th = document.createElement("th");
+
+            th.textContent = "Id";
+            tr.appendChild(th);
+
+            th = document.createElement("th");
+            th.textContent = "Nom et prenom du patient";
+            tr.appendChild(th);
+
+            th = document.createElement("th");
+            th.textContent = "Etablissement";
+            tr.appendChild(th);
+
+            th = document.createElement("th");
+            th.textContent = "Date de consultation";
+            tr.appendChild(th);
+
+            th = document.createElement("th");
+            th.textContent = "Diagnostic";
+            tr.appendChild(th);
+
+            table.appendChild(tr);
+
+            p.forEach(c => {
+                tr = document.createElement("tr");
+
+                let td = document.createElement("td");
+                td.textContent = c.id;
+                tr.appendChild(td);
+
+                td = document.createElement("td");
+                td.textContent = c.patient.nom + " " + c.patient.prenom;
+                tr.appendChild(td);
+
+                td = document.createElement("td");
+                td.textContent = c.etablissement.libelle;
+                tr.appendChild(td);
+
+                td = document.createElement("td");
+                td.textContent = c.date;
+                tr.appendChild(td);
+
+                td = document.createElement("td");
+                td.textContent = c.diagnostic;
+                tr.appendChild(td);
+                
+                td = document.createElement("td");
+                const a = document.createElement("a");
+                a.setAttribute("href", '<%= request.getContextPath() %>/Consultation/consultation?action=D&id=' + c.id);
+                a.textContent = "Voir fiche";
+                td.appendChild(a);
+                tr.appendChild(td);
+
+                table.appendChild(tr);
             });
-        })
-        .then(function () {
-            window.location.href = '<%= request.getContextPath() %>/Medecin/medecin?action=L';
-        })
-        .catch(function (err) {
-            alert('Suppression impossible : ' + err.message);
-        });
-    });
+
+            div.innerHTML = "";
+            div.appendChild(table);
+
+        } catch (e) {
+            document.getElementById("consultation").innerText = e.message;
+        }
+    }
     </script>
 </body>
 </html>

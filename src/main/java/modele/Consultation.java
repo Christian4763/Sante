@@ -336,4 +336,39 @@ public class Consultation {
         }
         return consultation;
     }
+
+    public static Vector<Consultation> findByIdMedecin(int idMedecin) throws Exception{
+        Vector<Consultation> consultations = new Vector<Consultation>();
+        Connection connexion = null;
+        String sql = "SELECT * FROM t_consultation c JOIN t_medecin m ON c.id_medecin = m.id JOIN t_patient p ON c.id_patient = p.id JOIN t_etablissement e ON c.id_etablissement = e.id WHERE c.id_medecin = ? AND m.is_archived = false";
+        try {
+            connexion = Utildb.connexion();
+            PreparedStatement ps = connexion.prepareStatement(sql);
+            ps.setInt(1, idMedecin);
+            try(ResultSet rs = ps.executeQuery()){
+                while (rs.next()) {
+                    Medecin medecin = Medecin.findByIdAvecArchives(rs.getInt("id_medecin"));
+                    Patient patient = Patient.findById(rs.getInt("id_patient"));
+                    Etablissement etablissement = Etablissement.findById(rs.getInt("id_etablissement"));
+                    LocalDate date = rs.getDate("date_consultation").toLocalDate();
+                    float poids = rs.getFloat("poids");
+                    float temperature = rs.getFloat("temperature");
+                    int BPM = rs.getInt("BPM");
+                    int tension_systolique = rs.getInt("tension_systolique");
+                    int tension_diastolique = rs.getInt("tension_diastolique");
+                    String symptomes = rs.getString("symptome");
+                    String diagnostic = rs.getString("diagnostic");
+                    Consultation consultation = new Consultation(rs.getInt("id"), medecin, patient, etablissement, date, poids, temperature, BPM, tension_systolique, tension_diastolique, symptomes, diagnostic);
+                    consultations.add(consultation);
+                }
+            }
+        }catch(Exception e){
+            throw e;
+        }finally{
+            if(connexion != null){
+                connexion.close();
+            }
+        }
+        return consultations;
+    }
 }

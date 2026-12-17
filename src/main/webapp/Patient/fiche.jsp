@@ -45,7 +45,7 @@ Patient patient = (Patient) request.getAttribute("patient");
         </div>
 
         <div id="consultation">
-
+            
         </div>
 
         <div class="link">
@@ -116,6 +116,13 @@ Patient patient = (Patient) request.getAttribute("patient");
 
                 td = document.createElement("td");
                 td.textContent = c.diagnostic;
+                tr.appendChild(td);
+
+                td = document.createElement("td");
+                const a = document.createElement("a");
+                a.setAttribute("href", '<%= request.getContextPath() %>/Consultation/consultation?action=D&id=' + c.id);
+                a.textContent = "Voir fiche";
+                td.appendChild(a);
                 tr.appendChild(td);
 
                 table.appendChild(tr);
